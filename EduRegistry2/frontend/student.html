@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduRegistry — Студент</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    :root{--radius:10px;--radius-sm:6px}
+    .page-wrap{padding-top:2rem!important}
+
+    /* QUIZ */
+    .quiz-wrap{max-width:560px}
+    .quiz-progress{height:3px;background:#e5e3de;border-radius:2px;margin-bottom:1.75rem}
+    .quiz-progress-fill{height:100%;background:#1c1c1a;border-radius:2px;transition:width .4s}
+    .quiz-step{display:none}.quiz-step.active{display:block}
+    .quiz-step-label{font-size:12px;color:#6b6b68;margin-bottom:.3rem}
+    .quiz-title{font-size:19px;font-weight:500;margin-bottom:.25rem}
+    .quiz-sub{font-size:13px;color:#6b6b68;margin-bottom:1.25rem}
+    .quiz-options{display:flex;flex-direction:column;gap:8px}
+    .quiz-opt{display:flex;align-items:center;gap:12px;padding:11px 14px;
+      border:1px solid #e5e3de;border-radius:10px;cursor:pointer;
+      background:#fff;transition:all .14s}
+    .quiz-opt:hover{border-color:#1c1c1a;background:#f7f7f5}
+    .quiz-opt.selected{border-color:#1c1c1a;background:#f7f7f5}
+    .quiz-opt-icon{width:36px;height:36px;border-radius:6px;display:flex;
+      align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+    .quiz-opt-title{font-size:13px;font-weight:500}
+    .quiz-opt-desc{font-size:12px;color:#6b6b68;margin-top:1px}
+    .quiz-check{width:18px;height:18px;border-radius:50%;border:1.5px solid #ccc;
+      flex-shrink:0;margin-left:auto;display:flex;align-items:center;
+      justify-content:center;transition:all .14s}
+    .quiz-opt.selected .quiz-check{background:#1c1c1a;border-color:#1c1c1a}
+    .quiz-opt.selected .quiz-check::after{content:'';width:6px;height:6px;
+      border-radius:50%;background:#fff;display:block}
+    .quiz-multi .quiz-opt.selected .quiz-check{border-radius:4px}
+    .quiz-multi .quiz-opt.selected .quiz-check::after{content:'✓';font-size:10px;
+      font-weight:700;width:auto;height:auto;background:none;color:#fff;border-radius:0}
+    .quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem}
+    .quiz-btn-back{font-size:13px;color:#6b6b68;background:none;border:none;cursor:pointer;padding:0}
+    .quiz-btn-back:hover{color:#1c1c1a}
+
+    /* REC RESULTS */
+    .rec-card{border:1px solid #e5e3de;border-radius:10px;padding:14px 16px;
+      margin-bottom:12px;background:#fff}
+    .rec-card.top{border-left:3px solid #1c1c1a}
+    .rec-top-badge{display:inline-block;font-size:10px;font-weight:600;
+      background:#1c1c1a;color:#fff;padding:2px 9px;border-radius:5px;margin-bottom:6px}
+    .rec-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .rec-pct{font-size:26px;font-weight:600;flex-shrink:0;line-height:1}
+    .rec-pct-label{font-size:10px;color:#6b6b68;text-align:center}
+    .pct-circle{text-align:center}
+    .rec-bar-bg{height:5px;background:#e5e3de;border-radius:3px;margin:8px 0 4px}
+    .rec-bar-fill{height:100%;border-radius:3px;transition:width 1s ease}
+    .rec-tag{font-size:11px;padding:2px 8px;border-radius:999px;display:inline-block}
+    .tag-g{background:#dcfce7;color:#14532d}
+    .tag-b{background:#dbeafe;color:#1e3a8a}
+    .tag-a{background:#fef3c7;color:#78350f}
+    .tag-p{background:#ede9fe;color:#4c1d95}
+    .profile-tag{font-size:11px;padding:3px 10px;border-radius:999px;
+      border:1px solid #e5e3de;color:#6b6b68;background:#f7f7f5}
+
+    /* BREAKDOWN */
+    .breakdown{background:#f7f7f5;border-radius:8px;padding:10px 12px;margin-top:10px}
+    .breakdown-title{font-size:11px;font-weight:600;color:#6b6b68;margin-bottom:6px;
+      text-transform:uppercase;letter-spacing:.5px}
+    .brow{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+    .brow-label{font-size:11px;color:#6b6b68;min-width:120px}
+    .brow-bar{flex:1;height:4px;background:#e5e3de;border-radius:2px}
+    .brow-fill{height:100%;border-radius:2px;background:#1c1c1a}
+    .brow-val{font-size:11px;font-weight:500;min-width:32px;text-align:right}
+
+    /* TRENDING */
+    .trending-card{display:flex;align-items:center;gap:10px;padding:10px 0;
+      border-bottom:1px solid #e5e3de}
+    .trending-card:last-child{border-bottom:none}
+    .trending-rank{font-size:18px;font-weight:700;color:#e5e3de;min-width:28px}
+    .trending-rank.top3{color:#1c1c1a}
+
+    /* COURSE DETAIL MODAL */
+    .what-learn-list{list-style:none;padding:0;margin:10px 0}
+    .what-learn-list li{display:flex;align-items:flex-start;gap:8px;
+      font-size:13px;margin-bottom:6px}
+    .what-learn-list li::before{content:'✓';color:#16a34a;font-weight:700;flex-shrink:0}
+    .detail-meta-row{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:13px}
+    .detail-meta-item{display:flex;align-items:center;gap:4px;color:#6b6b68}
+
+    /* RETAKE */
+    .retake-btn{font-size:12px;color:#6b6b68;background:none;
+      border:1px solid #e5e3de;border-radius:6px;padding:5px 12px;cursor:pointer}
+    .retake-btn:hover{background:#f7f7f5}
+
+    /* CHECK-GROUP */
+    .check-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+    .check-item{display:flex;align-items:center;gap:5px;font-size:13px}
+    .check-item input{width:auto}
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-user">
+    <div class="avatar" id="userInitials">МР</div>
+    <div>
+      <div style="font-size:13px;font-weight:600" id="userName"></div>
+      <div style="font-size:11px;color:#6b6b68">Студент</div>
+    </div>
+  </div>
+  <div class="navbar-brand">EduRegistry</div>
+  <button class="btn btn-sm" id="btnLogout">Вийти</button>
+</nav>
+
+<div class="page-wrap">
+  <div class="grid-4 stats-row">
+    <div class="metric"><div class="metric-label">Мої курси</div><div class="metric-value" id="statMine">0</div></div>
+    <div class="metric"><div class="metric-label">Доступно</div><div class="metric-value" id="statAvail">0</div></div>
+    <div class="metric"><div class="metric-label">Рекомендацій</div><div class="metric-value" id="statRec">—</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-browse">Каталог</button>
+    <button class="tab" id="tab-my">Мої курси</button>
+    <button class="tab" id="tab-rec">Рекомендації ✦</button>
+    <button class="tab" id="tab-ratings">Відгуки</button>
+    <button class="tab" id="tab-prefs">Уподобання</button>
+  </div>
+
+  <!-- BROWSE -->
+  <div id="pane-browse">
+    <div class="section-header">
+      <div class="filter-row" id="filterPills"></div>
+      <select class="sort-sel" id="sortSelect">
+        <option value="">За рейтингом</option>
+        <option value="seats">За місцями</option>
+        <option value="credits">За кредитами</option>
+        <option value="newest">Нові перші</option>
+      </select>
+    </div>
+    <div class="grid-3" id="courseGrid"></div>
+  </div>
+
+  <!-- MY -->
+  <div id="pane-my" style="display:none">
+    <div class="grid-3" id="myGrid"></div>
+    <p class="empty-msg" id="noMyCourses" style="display:none">Ви ще не записані на жоден курс.</p>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div id="pane-rec" style="display:none">
+    <!-- QUIZ -->
+    <div id="quizSection">
+      <div class="quiz-wrap">
+        <div class="quiz-progress">
+          <div class="quiz-progress-fill" id="quizProg" style="width:14%"></div>
+        </div>
+        <!-- Крок 1 -->
+        <div class="quiz-step active" id="qs1">
+          <div class="quiz-step-label">Крок 1 з 7</div>
+          <div class="quiz-title">Яка твоя головна ціль?</div>
+          <div class="quiz-sub">Допоможе підібрати курси що реально змінять твій шлях</div>
+          <div class="quiz-options" id="qq1">
+            <div class="quiz-opt" data-val="career"><div class="quiz-opt-icon" style="background:#dcfce7">💼</div><div><div class="quiz-opt-title">Змінити кар'єру</div><div class="quiz-opt-desc">Хочу перейти в IT або нову сферу</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="upskill"><div class="quiz-opt-icon" style="background:#dbeafe">📈</div><div><div class="quiz-opt-title">Розвинути навички</div><div class="quiz-opt-desc">Хочу бути кращим у своїй сфері</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="project"><div class="quiz-opt-icon" style="background:#fef3c7">🚀</div><div><div class="quiz-opt-title">Запустити власний проєкт</div><div class="quiz-opt-desc">Маю ідею — хочу навчитись реалізувати</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="cert"><div class="quiz-opt-icon" style="background:#ede9fe">🏆</div><div><div class="quiz-opt-title">Отримати сертифікат</div><div class="quiz-opt-desc">Потрібне підтвердження знань</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="hobby"><div class="quiz-opt-icon" style="background:#fce7f3">🎨</div><div><div class="quiz-opt-title">Для себе / хобі</div><div class="quiz-opt-desc">Цікавлюсь без конкретної мети</div></div><div class="quiz-check"></div></div>
+          </div>
+          <div class="quiz-nav"><span></span><button class="btn btn-primary btn-sm" id="qn1" data-qnext="1" disabled>Далі →</button></div>
+        </div>
+        <!-- Крок 2 -->
+        <div class="quiz-step" id="qs2">
+          <div class="quiz-step-label">Крок 2 з 7</div>
+          <div class="quiz-title">Який твій поточний рівень?</div>
+          <div class="quiz-sub">Будемо чесні — це лише для підбору</div>
+          <div class="quiz-options" id="qq2">
+            <div class="quiz-opt" data-val="beginner"><div class="quiz-opt-icon" style="background:#f0fdf4">🌱</div><div><div class="quiz-opt-title">Починаю з нуля</div><div class="quiz-opt-desc">Майже нічого не знаю</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="elementary"><div class="quiz-opt-icon" style="background:#fefce8">🌿</div><div><div class="quiz-opt-title">Базові знання є</div><div class="quiz-opt-desc">Щось знаю, але мало практики</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="intermediate"><div class="quiz-opt-icon" style="background:#eff6ff">🌳</div><div><div class="quiz-opt-title">Середній рівень</div><div class="quiz-opt-desc">Маю досвід, хочу поглибити</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="advanced"><div class="quiz-opt-icon" style="background:#fdf4ff">🎯</div><div><div class="quiz-opt-title">Досвідчений</div><div class="quiz-opt-desc">Шукаю нішеві знання</div></div><div class="quiz-check"></div></div>
+          </div>
+          <div class="quiz-nav"><button class="quiz-btn-back" data-qback="1">← Назад</button><button class="btn btn-primary btn-sm" id="qn2" data-qnext="2" disabled>Далі →</button></div>
+        </div>
+        <!-- Крок 3 -->
+        <div class="quiz-step" id="qs3">
+          <div class="quiz-step-label">Крок 3 з 7</div>
+          <div class="quiz-title">Скільки годин на тиждень готовий вчитися?</div>
+          <div class="quiz-sub">Реалістична оцінка допоможе підібрати правильний темп</div>
+          <div class="quiz-options" id="qq3">
+            <div class="quiz-opt" data-val="1-3"><div class="quiz-opt-icon" style="background:#fef2f2">⚡</div><div><div class="quiz-opt-title">1–3 год / тиждень</div><div class="quiz-opt-desc">Вчуся у вільні хвилини</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="4-7"><div class="quiz-opt-icon" style="background:#fff7ed">🕐</div><div><div class="quiz-opt-title">4–7 год / тиждень</div><div class="quiz-opt-desc">Кілька годин у вихідні</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="8-15"><div class="quiz-opt-icon" style="background:#f0fdf4">📅</div><div><div class="quiz-opt-title">8–15 год / тиждень</div><div class="quiz-opt-desc">Є час щодня</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="15+"><div class="quiz-opt-icon" style="background:#eff6ff">🔥</div><div><div class="quiz-opt-title">15+ год / тиждень</div><div class="quiz-opt-desc">Навчання — головний пріоритет</div></div><div class="quiz-check"></div></div>
+          </div>
+          <div class="quiz-nav"><button class="quiz-btn-back" data-qback="2">← Назад</button><button class="btn btn-primary btn-sm" id="qn3" data-qnext="3" disabled>Далі →</button></div>
+        </div>
+        <!-- Крок 4 -->
+        <div class="quiz-step" id="qs4">
+          <div class="quiz-step-label">Крок 4 з 7</div>
+          <div class="quiz-title">Як ти краще засвоюєш матеріал?</div>
+          <div class="quiz-sub">Підберемо курс під твій стиль навчання</div>
+          <div class="quiz-options" id="qq4">
+            <div class="quiz-opt" data-val="practice"><div class="quiz-opt-icon" style="background:#dcfce7">💻</div><div><div class="quiz-opt-title">Через практику та проєкти</div><div class="quiz-opt-desc">Хочу одразу робити</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="theory"><div class="quiz-opt-icon" style="background:#dbeafe">📖</div><div><div class="quiz-opt-title">Через теорію та концепції</div><div class="quiz-opt-desc">Спочатку розумію «як» і «чому»</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="mixed"><div class="quiz-opt-icon" style="background:#fef3c7">⚖️</div><div><div class="quiz-opt-title">Змішаний підхід</div><div class="quiz-opt-desc">Теорія + одразу практика</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="visual"><div class="quiz-opt-icon" style="background:#fce7f3">🎨</div><div><div class="quiz-opt-title">Через схеми та візуалізації</div><div class="quiz-opt-desc">Краще розумію з картинками</div></div><div class="quiz-check"></div></div>
+          </div>
+          <div class="quiz-nav"><button class="quiz-btn-back" data-qback="3">← Назад</button><button class="btn btn-primary btn-sm" id="qn4" data-qnext="4" disabled>Далі →</button></div>
+        </div>
+        <!-- Крок 5 (мульти) -->
+        <div class="quiz-step" id="qs5">
+          <div class="quiz-step-label">Крок 5 з 7</div>
+          <div class="quiz-title">Що тебе найбільше приваблює?</div>
+          <div class="quiz-sub">Обери до 3 напрямків — це основа рекомендацій</div>
+          <div class="quiz-options quiz-multi" id="qq5">
+            <div class="quiz-opt" data-val="programming"><div class="quiz-opt-icon" style="background:#dcfce7">⌨️</div><div><div class="quiz-opt-title">Розробка та програмування</div><div class="quiz-opt-desc">Веб, мобільні, алгоритми</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="data"><div class="quiz-opt-icon" style="background:#fef3c7">📊</div><div><div class="quiz-opt-title">Дані та AI</div><div class="quiz-opt-desc">ML, аналіз, нейромережі</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="design"><div class="quiz-opt-icon" style="background:#fce7f3">🎨</div><div><div class="quiz-opt-title">Дизайн та UX</div><div class="quiz-opt-desc">Інтерфейси, Figma</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="security"><div class="quiz-opt-icon" style="background:#fee2e2">🔐</div><div><div class="quiz-opt-title">Кібербезпека</div><div class="quiz-opt-desc">Захист, пентест</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="math"><div class="quiz-opt-icon" style="background:#dbeafe">∑</div><div><div class="quiz-opt-title">Математика та теорія</div><div class="quiz-opt-desc">Алгебра, статистика</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="networks"><div class="quiz-opt-icon" style="background:#ede9fe">🌐</div><div><div class="quiz-opt-title">Мережі та інфраструктура</div><div class="quiz-opt-desc">Docker, Linux, DevOps</div></div><div class="quiz-check"></div></div>
+          </div>
+          <div class="quiz-nav"><button class="quiz-btn-back" data-qback="4">← Назад</button><button class="btn btn-primary btn-sm" id="qn5" data-qnext="5" disabled>Далі →</button></div>
+        </div>
+        <!-- Крок 6 -->
+        <div class="quiz-step" id="qs6">
+          <div class="quiz-step-label">Крок 6 з 7</div>
+          <div class="quiz-title">До якої ролі прагнеш?</div>
+          <div class="quiz-sub">Підберемо курси що відповідають кар'єрному треку</div>
+          <div class="quiz-options" id="qq6">
+            <div class="quiz-opt" data-val="frontend"><div class="quiz-opt-icon" style="background:#dcfce7">🖥️</div><div><div class="quiz-opt-title">Frontend / Full-stack</div><div class="quiz-opt-desc">React, TypeScript, веб</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="data_scientist"><div class="quiz-opt-icon" style="background:#fef3c7">🧠</div><div><div class="quiz-opt-title">Data Scientist / ML</div><div class="quiz-opt-desc">Python, ML, аналіз даних</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="designer"><div class="quiz-opt-icon" style="background:#fce7f3">✏️</div><div><div class="quiz-opt-title">UX/UI дизайнер</div><div class="quiz-opt-desc">Figma, прототипування</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="security_eng"><div class="quiz-opt-icon" style="background:#fee2e2">🛡️</div><div><div class="quiz-opt-title">Security Engineer</div><div class="quiz-opt-desc">Захист, пентест</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="other"><div class="quiz-opt-icon" style="background:#f1f5f9">🔭</div><div><div class="quiz-opt-title">Ще не вирішив</div><div class="quiz-opt-desc">Досліджую варіанти</div></div><div class="quiz-check"></div></div>
+          </div>
+          <div class="quiz-nav"><button class="quiz-btn-back" data-qback="5">← Назад</button><button class="btn btn-primary btn-sm" id="qn6" data-qnext="6" disabled>Далі →</button></div>
+        </div>
+        <!-- Крок 7 -->
+        <div class="quiz-step" id="qs7">
+          <div class="quiz-step-label">Крок 7 з 7</div>
+          <div class="quiz-title">Що найбільше заважало вчитися раніше?</div>
+          <div class="quiz-sub">Врахуємо щоб запропонувати курс який ти пройдеш до кінця</div>
+          <div class="quiz-options" id="qq7">
+            <div class="quiz-opt" data-val="boring"><div class="quiz-opt-icon" style="background:#fef2f2">😴</div><div><div class="quiz-opt-title">Нудний контент</div><div class="quiz-opt-desc">Занадто сухо та теоретично</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="time"><div class="quiz-opt-icon" style="background:#fff7ed">⏰</div><div><div class="quiz-opt-title">Нестача часу</div><div class="quiz-opt-desc">Постійно щось заважає</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="hard"><div class="quiz-opt-icon" style="background:#fdf4ff">🧩</div><div><div class="quiz-opt-title">Занадто складно</div><div class="quiz-opt-desc">Губився в матеріалі</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="no_practice"><div class="quiz-opt-icon" style="background:#f0fdf4">🛠️</div><div><div class="quiz-opt-title">Мало практики</div><div class="quiz-opt-desc">Теорія без застосування</div></div><div class="quiz-check"></div></div>
+            <div class="quiz-opt" data-val="nothing"><div class="quiz-opt-icon" style="background:#eff6ff">✨</div><div><div class="quiz-opt-title">Все було добре</div><div class="quiz-opt-desc">Вчуся із задоволенням</div></div><div class="quiz-check"></div></div>
+          </div>
+          <div class="quiz-nav"><button class="quiz-btn-back" data-qback="6">← Назад</button><button class="btn btn-primary btn-sm" id="qn7" disabled>Показати мої курси 🎯</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="recSection" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:19px;font-weight:500" id="recTitle">Рекомендації</div>
+          <div style="font-size:13px;color:#6b6b68" id="recSub"></div>
+        </div>
+        <button class="retake-btn" id="btnRetakeQuiz">↺ Пройти знову</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem" id="profileTags"></div>
+
+      <!-- TRENDING (додаткова фіча) -->
+      <div class="card" style="margin-bottom:1.25rem">
+        <div style="font-size:12px;font-weight:600;color:#6b6b68;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">
+          🔥 Популярно прямо зараз
+        </div>
+        <div id="trendingList"></div>
+      </div>
+
+      <!-- MAIN RECS -->
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px">
+        Підібрано особисто для тебе
+      </div>
+      <div id="recCards"></div>
+    </div>
+  </div>
+
+  <!-- RATINGS -->
+  <div id="pane-ratings" style="display:none">
+    <p style="font-size:13px;color:#6b6b68;margin-bottom:1.25rem">Оцінюйте лише курси на які записані.</p>
+    <div id="ratingsContainer"></div>
+  </div>
+
+  <!-- PREFS -->
+  <div id="pane-prefs" style="display:none">
+    <div class="card" style="max-width:520px">
+      <p style="font-size:15px;font-weight:600;margin-bottom:1rem">Мої уподобання</p>
+      <div class="form-group">
+        <label class="form-label">Бажані категорії курсів</label>
+        <div class="check-group" id="prefCats">
+          <label class="check-item"><input type="checkbox" value="programming"> Програмування</label>
+          <label class="check-item"><input type="checkbox" value="math"> Математика</label>
+          <label class="check-item"><input type="checkbox" value="design"> Дизайн</label>
+          <label class="check-item"><input type="checkbox" value="data"> Аналіз даних</label>
+          <label class="check-item"><input type="checkbox" value="networks"> Мережі</label>
+          <label class="check-item"><input type="checkbox" value="security"> Безпека</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Зручні дні занять</label>
+        <div class="check-group" id="prefDays">
+          <label class="check-item"><input type="checkbox" value="Monday"> Пн</label>
+          <label class="check-item"><input type="checkbox" value="Tuesday"> Вт</label>
+          <label class="check-item"><input type="checkbox" value="Wednesday"> Ср</label>
+          <label class="check-item"><input type="checkbox" value="Thursday"> Чт</label>
+          <label class="check-item"><input type="checkbox" value="Friday"> Пт</label>
+          <label class="check-item"><input type="checkbox" value="Saturday"> Сб</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="check-item" style="font-size:13px">
+          <input type="checkbox" id="prefNotif" style="width:auto">
+          &nbsp;Отримувати сповіщення
+        </label>
+      </div>
+      <button class="btn btn-primary" id="btnSavePrefs">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<!-- COURSE DETAIL MODAL -->
+<div class="modal-overlay" id="courseDetailModal">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-header">
+      <h3 id="cdTitle" style="font-size:15px;font-weight:600"></h3>
+      <button class="modal-close" id="btnCloseCourseDetail">&#x2715;</button>
+    </div>
+    <div id="courseDetailContent"></div>
+  </div>
+</div>
+
+<!-- ENROLL DATE MODAL -->
+<div class="modal-overlay" id="enrollModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="enrollTitle" style="font-size:15px;font-weight:600">Обери дату</h3>
+      <button class="modal-close" id="btnCloseEnroll">&#x2715;</button>
+    </div>
+    <div id="enrollContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initStudent } from './js/student.js';
+  initStudent();
+</script>
+
+<!-- Quiz delegation — звичайний script -->
+<script>
+document.addEventListener('click', function(e) {
+  // Квіз — вибір варіанту
+  var opt = e.target.closest('.quiz-opt');
+  if (opt) {
+    var container = opt.parentElement;
+    var cid = container ? container.id : null;
+    var val = opt.dataset.val;
+    if (!cid || !val) return;
+    var isMulti = container.classList.contains('quiz-multi');
+    if (isMulti) {
+      if (!window._qm) window._qm = {};
+      if (!window._qm[cid]) window._qm[cid] = [];
+      if (opt.classList.contains('selected')) {
+        opt.classList.remove('selected');
+        window._qm[cid] = window._qm[cid].filter(function(v){return v!==val;});
+      } else {
+        if (window._qm[cid].length >= 3) return;
+        opt.classList.add('selected');
+        window._qm[cid].push(val);
+      }
+      var btn5 = document.getElementById('qn5');
+      if (btn5) btn5.disabled = !window._qm[cid].length;
+    } else {
+      container.querySelectorAll('.quiz-opt').forEach(function(o){o.classList.remove('selected');});
+      opt.classList.add('selected');
+      if (!window._qa) window._qa = {};
+      window._qa[cid] = val;
+      var n = parseInt(cid.replace('qq',''));
+      var nb = document.getElementById('qn'+n);
+      if (nb) nb.disabled = false;
+    }
+    return;
+  }
+  // Далі
+  var nb2 = e.target.closest('[data-qnext]');
+  if (nb2) {
+    var from = parseInt(nb2.dataset.qnext);
+    var c1 = document.getElementById('qs'+from);
+    var c2 = document.getElementById('qs'+(from+1));
+    if (c1) c1.classList.remove('active');
+    if (c2) c2.classList.add('active');
+    var pg = document.getElementById('quizProg');
+    if (pg) pg.style.width = (((from+1)/7)*100)+'%';
+    return;
+  }
+  // Назад
+  var bb = e.target.closest('[data-qback]');
+  if (bb) {
+    var to = parseInt(bb.dataset.qback);
+    var d1 = document.getElementById('qs'+(to+1));
+    var d2 = document.getElementById('qs'+to);
+    if (d1) d1.classList.remove('active');
+    if (d2) d2.classList.add('active');
+    var pg2 = document.getElementById('quizProg');
+    if (pg2) pg2.style.width = ((to/7)*100)+'%';
+    return;
+  }
+  // Завершити
+  if (e.target.id === 'qn7') {
+    if (window.qSubmit) window.qSubmit();
+  }
+  // Закрити модалки
+  if (e.target.id==='btnCloseCourseDetail') {
+    document.getElementById('courseDetailModal').style.display='none';
+  }
+  if (e.target.id==='btnCloseEnroll') {
+    document.getElementById('enrollModal').style.display='none';
+  }
+  if (e.target.id==='btnRetakeQuiz') {
+    if (window._retakeQuiz) window._retakeQuiz();
+  }
+});
+</script>
+</body>
+</html>

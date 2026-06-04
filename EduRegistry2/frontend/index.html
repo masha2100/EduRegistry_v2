@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduRegistry — Вхід</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .role-desc{font-size:12px;color:var(--muted);text-align:center;
+      margin-bottom:1.25rem;padding:6px 10px;
+      background:var(--bg);border-radius:var(--radius-sm)}
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <h1>EduRegistry</h1>
+    <p>Платформа онлайн-курсів</p>
+  </div>
+  <div class="card">
+
+    <div class="role-toggle">
+      <button class="role-btn active" id="roleStudent">Студент</button>
+      <button class="role-btn"        id="roleTeacher">Викладач</button>
+    </div>
+    <div class="role-desc" id="roleDesc">
+      Переглядаю каталог та записуюсь на курси
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLogin">Увійти</button>
+      <button class="tab"        id="tabRegister">Реєстрація</button>
+    </div>
+
+    <div class="alert" id="authAlert"></div>
+
+    <!-- ФОРМА ВХОДУ -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="loginEmail" placeholder="name@gmail.com" autocomplete="email"/>
+        <div id="loginEmailHint" style="font-size:12px;margin-top:3px;height:16px"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input type="password" id="loginPassword" placeholder="••••••••"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="btnLogin">Увійти</button>
+    </div>
+
+    <!-- ФОРМА РЕЄСТРАЦІЇ -->
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Ім'я *</label>
+        <input type="text" id="regFirstName" placeholder="Марія"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Прізвище</label>
+        <input type="text" id="regLastName" placeholder="Рижкова"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input type="email" id="regEmail" placeholder="name@gmail.com"/>
+        <div id="emailHint" style="font-size:12px;margin-top:3px;height:16px"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль * <span style="color:var(--hint)">(мін. 6 символів)</span></label>
+        <input type="password" id="regPassword" placeholder="••••••••"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Підтвердження пароля *</label>
+        <input type="password" id="regConfirm" placeholder="••••••••"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="btnRegister">Зареєструватись</button>
+    </div>
+
+  </div>
+  <p class="auth-hint">
+    Демо: student@mail.com / 123456 &nbsp;·&nbsp; teacher@mail.com / 123456
+  </p>
+</div>
+<script type="module">
+  import { initAuth } from './js/auth.js';
+  initAuth();
+</script>
+</body>
+</html>

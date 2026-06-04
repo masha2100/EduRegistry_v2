@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "Vo44RiuLVbYP3gbhYzNeWDgvoWqqIg0wUrjn1r0v130=",
+  "Source": "EduRegistry.API",
+  "BasePath": "_content/EduRegistry.API",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

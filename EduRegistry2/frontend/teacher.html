@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduRegistry — Викладач</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .student-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+    .student-row:last-child{border-bottom:none}
+    .student-info{flex:1}
+    .student-name{font-size:13px;font-weight:500}
+    .student-meta{font-size:12px;color:var(--muted)}
+    .course-pick{border:0.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;margin-bottom:8px;transition:all .12s}
+    .course-pick:hover{border-color:var(--text)}
+    .course-pick.active{border-color:var(--text);background:var(--bg)}
+    .fill-bar{height:4px;background:var(--border);border-radius:2px;margin-top:4px}
+    .fill-bar-inner{height:100%;border-radius:2px;background:#15803d}
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-user">
+    <div class="avatar" style="background:#fef3c7;color:#92400e" id="teacherInitials">ВК</div>
+    <div>
+      <div style="font-size:13px;font-weight:600" id="teacherName"></div>
+      <div style="font-size:11px;color:var(--muted)">Викладач</div>
+    </div>
+  </div>
+  <div class="navbar-brand">EduRegistry</div>
+  <button class="btn btn-sm" id="btnLogout">Вийти</button>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- СТАТИСТИКА -->
+  <div class="grid-4 stats-row">
+    <div class="metric"><div class="metric-label">Моїх курсів</div><div class="metric-value" id="stCourses">0</div></div>
+    <div class="metric"><div class="metric-label">Студентів</div><div class="metric-value" id="stStudents">0</div></div>
+    <div class="metric"><div class="metric-label">Відгуків</div><div class="metric-value" id="stReviews">0</div></div>
+    <div class="metric"><div class="metric-label">Рейтинг</div><div class="metric-value" id="stRating">—</div></div>
+  </div>
+
+  <!-- ВКЛАДКИ -->
+  <div class="tabs">
+    <button class="tab active" id="tab-courses">Мої курси</button>
+    <button class="tab" id="tab-students">Студенти</button>
+    <button class="tab" id="tab-add">Додати курс</button>
+    <button class="tab" id="tab-reviews">Відгуки ★</button>
+  </div>
+
+  <!-- МОЇ КУРСИ -->
+  <div id="pane-courses">
+    <div class="grid-3" id="teacherCourseGrid"></div>
+    <p class="empty-msg" id="noCourses" style="display:none">
+      У вас ще немає курсів. Перейдіть до вкладки «Додати курс».
+    </p>
+  </div>
+
+  <!-- СТУДЕНТИ -->
+  <div id="pane-students" style="display:none">
+    <div style="display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start">
+      <div>
+        <p style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:8px">Оберіть курс</p>
+        <div id="coursePickList"></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <p style="font-size:15px;font-weight:500" id="studentListTitle">Оберіть курс зліва</p>
+            <p style="font-size:12px;color:var(--muted)" id="studentListSub"></p>
+          </div>
+          <button class="btn btn-sm btn-danger" id="btnRemoveSelected"
+                  style="display:none">Відрахувати вибраних</button>
+        </div>
+        <div class="card" id="studentListCard">
+          <div id="studentList">
+            <p class="empty-msg">Оберіть курс щоб побачити студентів</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ДОДАТИ КУРС -->
+  <div id="pane-add" style="display:none">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+
+      <div class="card">
+        <p style="font-size:15px;font-weight:500;margin-bottom:1rem">Новий курс</p>
+        <div class="alert" id="addCourseAlert"></div>
+        <div class="form-group">
+          <label class="form-label">Назва *</label>
+          <input type="text" id="addTitle" placeholder="Наприклад: React для початківців"/>
+        </div>
+        <div class="g2">
+          <div class="form-group">
+            <label class="form-label">Категорія *</label>
+            <select id="addCategory">
+              <option value="programming">Програмування</option>
+              <option value="math">Математика</option>
+              <option value="design">Дизайн</option>
+              <option value="data">Аналіз даних</option>
+              <option value="networks">Мережі</option>
+              <option value="security">Безпека</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Макс. студентів *</label>
+            <input type="number" id="addMax" min="1" max="200" placeholder="30"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Викладач</label>
+          <input type="text" id="addInstructor" placeholder="Залиш порожнім — підставимо ваше ім'я"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Опис</label>
+          <textarea id="addDesc" rows="3" placeholder="Що студент отримає після курсу..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Кредити (ECTS)</label>
+          <input type="number" id="addCredits" min="1" max="10" value="3"/>
+        </div>
+        <button class="btn btn-primary" id="btnAddCourse">Створити курс →</button>
+      </div>
+
+      <div class="card">
+        <p style="font-size:15px;font-weight:500;margin-bottom:.5rem">Дати проведення</p>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:1rem">
+          Після створення курсу додайте дати. Студент обирає зручну при записі.
+        </p>
+        <div class="alert" id="addDateAlert"></div>
+        <div class="form-group">
+          <label class="form-label">Курс *</label>
+          <select id="addDateCourseId"></select>
+        </div>
+        <div class="g2">
+          <div class="form-group">
+            <label class="form-label">Дата початку *</label>
+            <input type="date" id="addDateStart"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">День тижня *</label>
+            <select id="addDateDay">
+              <option value="Monday">Понеділок</option>
+              <option value="Tuesday">Вівторок</option>
+              <option value="Wednesday">Середа</option>
+              <option value="Thursday">Четвер</option>
+              <option value="Friday">П'ятниця</option>
+              <option value="Saturday">Субота</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Кількість місць *</label>
+          <input type="number" id="addDateSeats" min="1" placeholder="25"/>
+        </div>
+        <button class="btn btn-primary" id="btnAddDate">Додати дату</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ВІДГУКИ -->
+  <div id="pane-reviews" style="display:none">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:1.25rem">
+      Відгуки студентів про ваші курси
+    </p>
+    <div class="grid-3" id="ratingCards" style="margin-bottom:1.5rem"></div>
+    <div class="card">
+      <p style="font-size:13px;font-weight:500;margin-bottom:1rem">Всі відгуки</p>
+      <div id="allReviewsList"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initTeacher } from './js/teacher.js';
+  initTeacher();
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduRegistry — Адміністратор</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-user">
+    <div class="avatar avatar-warn">АД</div>
+    <div>
+      <div style="font-size:13px;font-weight:600" id="adminName"></div>
+      <div style="font-size:11px;color:var(--muted)">Адміністратор курсів</div>
+    </div>
+  </div>
+  <div class="navbar-brand">EduRegistry</div>
+  <button class="btn btn-sm" id="btnLogout">Вийти</button>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- STATS — модуль аналітики (Розділ 2.1) -->
+  <div class="grid-4 stats-row">
+    <div class="metric"><div class="metric-label">Курсів</div><div class="metric-value" id="statCourses">0</div></div>
+    <div class="metric"><div class="metric-label">Студентів</div><div class="metric-value" id="statStudents">0</div></div>
+    <div class="metric"><div class="metric-label">Записів</div><div class="metric-value" id="statEnrolls">0</div></div>
+    <div class="metric"><div class="metric-label">Відгуків</div><div class="metric-value" id="statReviews">0</div></div>
+    <div class="metric"><div class="metric-label">Серед. рейтинг</div><div class="metric-value" id="statRating">—</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-courses">Курси</button>
+    <button class="tab"        id="tab-add">Додати курс</button>
+    <button class="tab"        id="tab-students">Студенти</button>
+    <button class="tab"        id="tab-reviews">Відгуки</button>
+    <button class="tab" id="tab-leaderboard">Лідерборд</button>
+  </div>
+
+  <!-- COURSES TABLE -->
+  <div id="pane-courses">
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Назва</th>
+            <th>Категорія</th>
+            <th>Викладач</th>
+            <th>Рейтинг</th>
+            <th>Заповненість</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="coursesBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Аналітика по категоріях -->
+    <div class="card" style="margin-top:14px">
+      <p style="font-size:13px;font-weight:600;margin-bottom:10px">За категоріями</p>
+      <div id="categoryStats"></div>
+    </div>
+  </div>
+
+  <!-- ADD COURSE + ADD DATE -->
+  <div id="pane-add" style="display:none">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+
+      <!-- Новий курс -->
+      <div class="card">
+        <p style="font-size:15px;font-weight:600;margin-bottom:1rem">Новий курс</p>
+        <div class="alert" id="addCourseAlert"></div>
+        <div class="form-group">
+          <label class="form-label">Назва *</label>
+          <input type="text" id="addTitle" placeholder="Алгоритми та структури даних" />
+        </div>
+        <div class="g2">
+          <div class="form-group">
+            <label class="form-label">Категорія *</label>
+            <select id="addCategory">
+              <option value="programming">Програмування</option>
+              <option value="math">Математика</option>
+              <option value="design">Дизайн</option>
+              <option value="data">Аналіз даних</option>
+              <option value="networks">Мережі</option>
+              <option value="security">Безпека</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Макс. студентів *</label>
+            <input type="number" id="addMax" min="1" placeholder="30" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Викладач *</label>
+          <input type="text" id="addInstructor" placeholder="Петро Іваненко" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Опис</label>
+          <textarea id="addDesc" rows="2" placeholder="Короткий опис..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Кредити</label>
+          <input type="number" id="addCredits" min="1" max="10" placeholder="3" value="3" />
+        </div>
+        <button class="btn btn-primary" id="btnAddCourse">Створити курс</button>
+      </div>
+
+      <!-- Дата проведення -->
+      <div class="card">
+        <p style="font-size:15px;font-weight:600;margin-bottom:1rem">Дата проведення</p>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:1rem">
+          Додайте одну або кілька дат для курсу. Студент обирає дату при записі.
+        </p>
+        <div class="alert" id="addDateAlert"></div>
+        <div class="form-group">
+          <label class="form-label">Курс *</label>
+          <select id="addDateCourseId"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Дата початку *</label>
+          <input type="date" id="addDateStart" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">День тижня *</label>
+          <select id="addDateDay">
+            <option value="Monday">Понеділок</option>
+            <option value="Tuesday">Вівторок</option>
+            <option value="Wednesday">Середа</option>
+            <option value="Thursday">Четвер</option>
+            <option value="Friday">П'ятниця</option>
+            <option value="Saturday">Субота</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Кількість місць *</label>
+          <input type="number" id="addDateSeats" min="1" placeholder="25" />
+        </div>
+        <button class="btn btn-primary" id="btnAddDate">Додати дату</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STUDENTS TABLE -->
+  <div id="pane-students" style="display:none">
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Студент</th>
+            <th>Email</th>
+            <th>Записів</th>
+            <th>Відгуків</th>
+            <th>Зареєстровано</th>
+          </tr>
+        </thead>
+        <tbody id="studentsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REVIEWS TABLE -->
+  <div id="pane-reviews" style="display:none">
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Студент</th>
+            <th>Курс</th>
+            <th>Оцінка</th>
+            <th>Коментар</th>
+            <th>Дата</th>
+          </tr>
+        </thead>
+        <tbody id="reviewsBody"></tbody>
+      </table>
+    </div>
+  </div>
+<!-- LEADERBOARD -->
+<div id="pane-leaderboard" style="display:none">
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Студент</th>
+          <th>Завершено курсів</th>
+          <th>Дії</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboardBody"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initAdmin } from './js/admin.js';
+  initAdmin();
+</script>
+</body>
+</html>
